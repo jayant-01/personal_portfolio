@@ -1,299 +1,235 @@
-// Matrix Rain Animation
-const canvas = document.getElementById('matrixCanvas');
-const ctx = canvas.getContext('2d');
+/* ============================================================
+   Jayant Agarwal — portfolio
+   Vanilla JS, no dependencies, no build step.
+   ============================================================ */
+(function () {
+    'use strict';
 
-// Set canvas size
-function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-}
+    var root = document.documentElement;
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-resizeCanvas();
-window.addEventListener('resize', resizeCanvas);
+    /* ---------- Theme ---------- */
+    var themeToggle = document.getElementById('themeToggle');
 
-// Matrix rain characters
-const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()';
-const fontSize = 14;
-const columns = Math.floor(canvas.width / fontSize);
-const drops = new Array(columns).fill(1);
-
-// Set up the style for the matrix effect
-ctx.font = `${fontSize}px 'Courier New'`;
-
-// Animation function
-function drawMatrix() {
-    // Semi-transparent black background to create fade effect
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Green text
-    ctx.fillStyle = '#0F0';
-
-    // Loop over each column
-    for (let i = 0; i < drops.length; i++) {
-        // Get random character
-        const char = characters[Math.floor(Math.random() * characters.length)];
-        
-        // Draw the character
-        ctx.fillText(char, i * fontSize, drops[i] * fontSize);
-
-        // Move the drop down
-        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-            drops[i] = 0;
-        }
-        drops[i]++;
+    function setTheme(theme) {
+        root.setAttribute('data-theme', theme);
+        try { localStorage.setItem('theme', theme); } catch (e) { /* private mode */ }
     }
-}
 
-// Run animation
-setInterval(drawMatrix, 33);
+    if (themeToggle) {
+        themeToggle.addEventListener('click', function () {
+            setTheme(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+        });
+    }
 
-// Smooth scrolling for navigation links
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function(e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-            target.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
+    // Follow the OS only while the visitor hasn't picked a theme themselves.
+    var systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+    var onSystemChange = function (e) {
+        var stored = null;
+        try { stored = localStorage.getItem('theme'); } catch (err) { /* ignore */ }
+        if (!stored) root.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+    };
+    if (systemDark.addEventListener) systemDark.addEventListener('change', onSystemChange);
+    else if (systemDark.addListener) systemDark.addListener(onSystemChange);
+
+    /* ---------- Mobile menu ---------- */
+    var menuToggle = document.getElementById('menuToggle');
+    var navLinks = document.getElementById('navLinks');
+
+    function closeMenu() {
+        if (!navLinks || !menuToggle) return;
+        navLinks.classList.remove('is-open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.setAttribute('aria-label', 'Open menu');
+    }
+
+    if (menuToggle && navLinks) {
+        menuToggle.addEventListener('click', function () {
+            var open = navLinks.classList.toggle('is-open');
+            menuToggle.setAttribute('aria-expanded', String(open));
+            menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        });
+        navLinks.addEventListener('click', function (e) {
+            if (e.target.tagName === 'A') closeMenu();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeMenu();
+        });
+    }
+
+    /* ---------- Nav state, scroll-spy and progress bar ---------- */
+    var nav = document.getElementById('nav');
+    var progress = document.getElementById('scrollProgress');
+    var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id]'));
+    var linkFor = {};
+
+    document.querySelectorAll('.nav-links a[href^="#"]').forEach(function (a) {
+        linkFor[a.getAttribute('href').slice(1)] = a;
+    });
+
+    var ticking = false;
+
+    function onScroll() {
+        var y = window.scrollY || window.pageYOffset;
+
+        if (nav) nav.classList.toggle('is-stuck', y > 12);
+
+        if (progress) {
+            var max = document.documentElement.scrollHeight - window.innerHeight;
+            progress.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
+        }
+
+        // Active section = the last one whose top has passed just below the navbar.
+        var marker = y + (window.innerHeight * 0.3);
+        var current = sections.length ? sections[0].id : null;
+        for (var i = 0; i < sections.length; i++) {
+            if (sections[i].offsetTop <= marker) current = sections[i].id;
+        }
+        for (var id in linkFor) {
+            if (Object.prototype.hasOwnProperty.call(linkFor, id)) {
+                linkFor[id].classList.toggle('is-active', id === current);
+            }
+        }
+
+        ticking = false;
+    }
+
+    window.addEventListener('scroll', function () {
+        if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(onScroll);
+        }
+    }, { passive: true });
+
+    window.addEventListener('resize', onScroll, { passive: true });
+    onScroll();
+
+    /* ---------- Reveal on scroll ---------- */
+    var revealables = document.querySelectorAll('.reveal');
+
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+        revealables.forEach(function (el) { el.classList.add('is-visible'); });
+    } else {
+        // Stagger siblings so groups cascade instead of popping in together.
+        var seen = new Map();
+        revealables.forEach(function (el) {
+            var parent = el.parentElement;
+            var n = seen.get(parent) || 0;
+            seen.set(parent, n + 1);
+            el.style.setProperty('--delay', Math.min(n, 6) * 70 + 'ms');
+        });
+
+        var revealObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    revealObserver.unobserve(entry.target);
+                }
             });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+        revealables.forEach(function (el) { revealObserver.observe(el); });
+    }
+
+    /* ---------- Hero role rotator ---------- */
+    var rotator = document.getElementById('roleRotator');
+    var roles = [
+        'Backend Engineer',
+        'Money movement & data protection',
+        'Python · Go · AWS',
+        'Event-driven, idempotent, observable'
+    ];
+
+    if (rotator) {
+        if (reduceMotion) {
+            rotator.textContent = roles[0];
+        } else {
+            var roleIndex = 0;
+            var charIndex = 0;
+            var deleting = false;
+
+            (function tick() {
+                var word = roles[roleIndex];
+                charIndex += deleting ? -1 : 1;
+                rotator.textContent = word.slice(0, charIndex);
+
+                var delay = deleting ? 28 : 62;
+
+                if (!deleting && charIndex === word.length) {
+                    deleting = true;
+                    delay = 2000;                       // hold the finished phrase
+                } else if (deleting && charIndex === 0) {
+                    deleting = false;
+                    roleIndex = (roleIndex + 1) % roles.length;
+                    delay = 320;
+                }
+
+                setTimeout(tick, delay);
+            })();
         }
+    }
+
+    /* ---------- Project filters ---------- */
+    var filters = document.querySelectorAll('.filter');
+    var projects = document.querySelectorAll('.project');
+
+    filters.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var want = btn.getAttribute('data-filter');
+
+            filters.forEach(function (b) {
+                var on = b === btn;
+                b.classList.toggle('is-active', on);
+                b.setAttribute('aria-selected', String(on));
+            });
+
+            projects.forEach(function (card) {
+                var show = want === 'all' || card.getAttribute('data-category') === want;
+                card.classList.toggle('is-hidden', !show);
+                if (show) card.classList.add('is-visible');
+            });
+        });
     });
-});
 
-// Scroll Animation Observer
-const sections = document.querySelectorAll('.section');
-const observerOptions = {
-    root: null,
-    threshold: 0.15,
-    rootMargin: '0px'
-};
+    /* ---------- Cursor glow on cards ---------- */
+    if (!reduceMotion && window.matchMedia('(hover: hover)').matches) {
+        document.querySelectorAll('.card').forEach(function (card) {
+            card.addEventListener('mousemove', function (e) {
+                var rect = card.getBoundingClientRect();
+                card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+                card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+            });
+        });
+    }
 
-const sectionObserver = new IntersectionObserver((entries, observer) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            observer.unobserve(entry.target); // Only animate once
-        }
-    });
-}, observerOptions);
+    /* ---------- Copy email ---------- */
+    var copyBtn = document.getElementById('copyEmail');
 
-sections.forEach(section => {
-    sectionObserver.observe(section);
-});
+    if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+            var email = copyBtn.getAttribute('data-email');
+            var label = copyBtn.querySelector('.copy-label');
 
-// Terminal Typing Effect
-function typeText(element, text, speed = 50) {
-    let index = 0;
-    element.textContent = '';
-    
-    return new Promise(resolve => {
-        function addChar() {
-            if (index < text.length) {
-                element.textContent += text.charAt(index);
-                index++;
-                setTimeout(addChar, speed);
+            var done = function (ok) {
+                if (!label) return;
+                label.textContent = ok ? 'copied' : 'select & copy';
+                copyBtn.classList.toggle('is-copied', ok);
+                setTimeout(function () {
+                    label.textContent = 'copy';
+                    copyBtn.classList.remove('is-copied');
+                }, 1800);
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(email).then(function () { done(true); },
+                                                          function () { done(false); });
             } else {
-                resolve();
+                done(false);
             }
-        }
-        addChar();
-    });
-}
-
-// Initialize typing animations for commands
-async function initializeCommandLines() {
-    const commands = document.querySelectorAll('.command.typing');
-    for (const cmd of commands) {
-        const text = cmd.textContent;
-        await typeText(cmd, text);
+        });
     }
-}
 
-// Initialize typing animations for content
-async function initializeTypingText() {
-    const typingElements = document.querySelectorAll('.typing-text');
-    for (const element of typingElements) {
-        const text = element.textContent;
-        await typeText(element, text, 30);
-    }
-}
-
-// Terminal Window Effects
-document.querySelectorAll('.terminal-window').forEach(terminal => {
-    const header = terminal.querySelector('.terminal-header');
-    const closeBtn = header.querySelector('.close');
-    
-    // Draggable terminal windows
-    let isDragging = false;
-    let currentX;
-    let currentY;
-    let initialX;
-    let initialY;
-    
-    header.addEventListener('mousedown', e => {
-        isDragging = true;
-        initialX = e.clientX - terminal.offsetLeft;
-        initialY = e.clientY - terminal.offsetTop;
-    });
-    
-    document.addEventListener('mousemove', e => {
-        if (isDragging) {
-            e.preventDefault();
-            currentX = e.clientX - initialX;
-            currentY = e.clientY - initialY;
-            terminal.style.transform = `translate(${currentX}px, ${currentY}px)`;
-        }
-    });
-    
-    document.addEventListener('mouseup', () => {
-        isDragging = false;
-    });
-    
-    // Close button effect
-    closeBtn.addEventListener('click', () => {
-        terminal.style.transform = 'scale(0.95)';
-        terminal.style.opacity = '0';
-        setTimeout(() => {
-            terminal.style.display = 'none';
-        }, 300);
-    });
-});
-
-// Enhanced Glitch Effect
-const glitchText = document.querySelector('.glitch-text');
-let glitchIntensity = 1;
-let isGlitching = false;
-
-function createGlitchLayers() {
-    if (!glitchText) return;
-    
-    const text = glitchText.textContent;
-    const before = document.createElement('span');
-    const after = document.createElement('span');
-    
-    before.textContent = text;
-    after.textContent = text;
-    before.style.position = 'absolute';
-    after.style.position = 'absolute';
-    
-    glitchText.appendChild(before);
-    glitchText.appendChild(after);
-    
-    return { before, after };
-}
-
-const glitchLayers = createGlitchLayers();
-
-function updateGlitchEffect() {
-    if (!glitchText || !isGlitching) return;
-
-    const randomOffset = (Math.random() - 0.5) * glitchIntensity;
-    const randomColor = Math.random() > 0.5 ? '#0ff' : '#f0f';
-    
-    if (glitchLayers) {
-        glitchLayers.before.style.transform = `translate(${randomOffset}px, ${randomOffset}px)`;
-        glitchLayers.after.style.transform = `translate(${-randomOffset}px, ${-randomOffset}px)`;
-        glitchLayers.before.style.color = randomColor;
-        glitchLayers.after.style.color = randomColor;
-    }
-}
-
-// Update glitch effect more frequently
-const glitchInterval = setInterval(updateGlitchEffect, 50);
-
-// Enhanced hover effect for glitch text
-if (glitchText) {
-    glitchText.addEventListener('mouseover', () => {
-        glitchIntensity = 3;
-        isGlitching = true;
-    });
-
-    glitchText.addEventListener('mouseout', () => {
-        glitchIntensity = 1;
-        isGlitching = false;
-        if (glitchLayers) {
-            glitchLayers.before.style.transform = 'none';
-            glitchLayers.after.style.transform = 'none';
-        }
-    });
-}
-
-// Scanline effect
-function createScanline() {
-    const scanline = document.createElement('div');
-    scanline.classList.add('scanline');
-    document.body.appendChild(scanline);
-}
-
-// Initialize all animations
-document.addEventListener('DOMContentLoaded', () => {
-    initializeCommandLines();
-    initializeTypingText();
-    createScanline();
-    
-    // Add random glitch effects to terminal content
-    setInterval(() => {
-        const terminals = document.querySelectorAll('.terminal-content');
-        const randomTerminal = terminals[Math.floor(Math.random() * terminals.length)];
-        randomTerminal.style.transform = 'skew(1deg)';
-        setTimeout(() => {
-            randomTerminal.style.transform = 'skew(0deg)';
-        }, 100);
-    }, 5000);
-});
-
-// Project card hover effects
-const projectCards = document.querySelectorAll('.project-card');
-
-projectCards.forEach(card => {
-    card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        
-        // Calculate rotation based on mouse position
-        const rotateX = (y - rect.height / 2) / 10;
-        const rotateY = -(x - rect.width / 2) / 10;
-        
-        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.05, 1.05, 1.05)`;
-    });
-    
-    card.addEventListener('mouseleave', () => {
-        card.style.transform = 'none';
-    });
-});
-
-// Smooth scrolling with enhanced easing
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function(e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-            const targetPosition = target.offsetTop;
-            const startPosition = window.pageYOffset;
-            const distance = targetPosition - startPosition;
-            const duration = 1000;
-            let start = null;
-
-            function animation(currentTime) {
-                if (start === null) start = currentTime;
-                const timeElapsed = currentTime - start;
-                const run = ease(timeElapsed, startPosition, distance, duration);
-                window.scrollTo(0, run);
-                if (timeElapsed < duration) requestAnimationFrame(animation);
-            }
-
-            // Easing function
-            function ease(t, b, c, d) {
-                t /= d / 2;
-                if (t < 1) return c / 2 * t * t + b;
-                t--;
-                return -c / 2 * (t * (t - 2) - 1) + b;
-            }
-
-            requestAnimationFrame(animation);
-        }
-    });
-}); 
+    /* ---------- Footer year ---------- */
+    var year = document.getElementById('year');
+    if (year) year.textContent = String(new Date().getFullYear());
+})();

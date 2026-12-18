@@ -1,176 +1,394 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jayant Agarwal Portfolio</title>
+
+    <title>Jayant Agarwal — Backend Engineer</title>
+    <meta name="description" content="Jayant Agarwal — Backend Engineer building money-movement and data-protection systems: event-driven services on AWS, gRPC services in Go, and the observability around them.">
+    <meta name="author" content="Jayant Agarwal">
+    <meta name="theme-color" content="#07080b" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)">
+
+    <!-- Open Graph / social preview -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Jayant Agarwal — Backend Engineer">
+    <meta property="og:description" content="Backend engineer building money-movement and data-protection systems — event-driven services on AWS, gRPC in Go, and the observability that keeps them honest.">
+    <meta property="og:url" content="https://jayant-01.github.io/personal_portfolio/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Jayant Agarwal — Backend Engineer">
+    <meta name="twitter:description" content="Backend engineer building money-movement and data-protection systems — event-driven services on AWS, gRPC in Go, and the observability that keeps them honest.">
+
+    <link rel="canonical" href="https://jayant-01.github.io/personal_portfolio/">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0d12'/%3E%3Ctext x='50' y='68' font-family='monospace' font-size='52' font-weight='700' fill='%235b8cff' text-anchor='middle'%3EJA%3C/text%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="styles.css">
+
+    <!-- Apply the saved/system theme before first paint so there's no colour flash. -->
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('theme');
+                var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+                document.documentElement.setAttribute('data-theme', saved || (prefersLight ? 'light' : 'dark'));
+            } catch (e) { /* keep the dark default */ }
+        })();
+    </script>
 </head>
 <body>
-    <canvas id="matrixCanvas"></canvas>
-    
-    <nav class="navbar terminal-header">
-        <div class="nav-content">
-            <div class="terminal-controls">
-                <span class="control close"></span>
-                <span class="control minimize"></span>
-                <span class="control maximize"></span>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+    <div class="bg-layer" aria-hidden="true">
+        <div class="bg-grid"></div>
+        <div class="bg-glow bg-glow-a"></div>
+        <div class="bg-glow bg-glow-b"></div>
+    </div>
+
+    <header class="nav" id="nav">
+        <div class="nav-inner">
+            <a class="brand" href="#home">
+                <span class="brand-mark">JA</span>
+                <span class="brand-name">Jayant Agarwal</span>
+            </a>
+
+            <nav class="nav-links" id="navLinks" aria-label="Section navigation">
+                <a href="#about">About</a>
+                <a href="#projects">Projects</a>
+                <a href="#achievements">Credentials</a>
+                <a href="#contact">Contact</a>
+            </nav>
+
+            <div class="nav-actions">
+                <a class="btn btn-ghost btn-sm resume-link" href="https://drive.google.com/file/d/1WY31bAOMwv_Ewy7sKd5KhYV-sob1EHq_/view?usp=sharing" target="_blank" rel="noopener">Résumé</a>
+                <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch colour theme">
+                    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></svg>
+                    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2z"/></svg>
+                </button>
+                <button class="icon-btn menu-btn" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+                    <span></span><span></span>
+                </button>
             </div>
-            <ul>
-                <li><a href="#home">~/home</a></li>
-                <li><a href="#about">~/about</a></li>
-                <li><a href="#projects">~/projects</a></li>
-                <li><a href="#achievements">~/achievements</a></li>
-                <li><a href="#contact">~/contact</a></li>
-                <li><a href="https://drive.google.com/file/d/1WY31bAOMwv_Ewy7sKd5KhYV-sob1EHq_/view?usp=sharing">~/Resume</a></li>
-            </ul>
         </div>
-    </nav>
+    </header>
 
-    <main>
-        <section id="home" class="section terminal-window">
-            <div class="terminal-header">
-                <div class="terminal-controls">
-                    <span class="control close"></span>
-                    <span class="control minimize"></span>
-                    <span class="control maximize"></span>
+    <main id="main">
+        <!-- ───────────────────────── HERO ───────────────────────── -->
+        <section id="home" class="hero">
+            <div class="container">
+                <p class="eyebrow reveal"><span class="dot"></span>Backend · Platform · Reliability</p>
+
+                <h1 class="hero-title reveal">Jayant Agarwal</h1>
+
+                <p class="hero-role reveal">
+                    <span class="mono">&gt;</span>
+                    <span class="role-rotator" id="roleRotator" aria-live="polite">Backend Engineer</span><span class="caret" aria-hidden="true"></span>
+                </p>
+
+                <p class="hero-lead reveal">
+                    I build money-movement and data-protection systems at a crypto exchange — event-driven services on AWS,
+                    gRPC services in Go over PostgreSQL, and field-level encryption of personal data. I own features from
+                    schema and API design through deployment, monitoring and on-call.
+                </p>
+
+                <div class="hero-cta reveal">
+                    <a class="btn btn-primary" href="#projects">View selected work</a>
+                    <a class="btn btn-ghost" href="#contact">Get in touch</a>
                 </div>
-                <span class="terminal-title">main_terminal.sh</span>
+
+                <ul class="hero-tags reveal">
+                    <li>Python</li>
+                    <li>Go</li>
+                    <li>gRPC</li>
+                    <li>AWS</li>
+                    <li>PostgreSQL</li>
+                    <li>Redis</li>
+                    <li>Celery</li>
+                    <li>Docker</li>
+                </ul>
             </div>
-            <div class="terminal-content">
-                <div class="command-line">
-                    <span class="prompt">root@jayant:~$</span>
-                    <span class="command typing">./display_identity.sh</span>
-                </div>
-                <h1 class="glitch-text" data-text="JAYANT">JAYANT</h1>
-                <div class="command-line">
-                    <span class="prompt">root@jayant:~$</span>
-                    <span class="command typing">cat role.txt</span>
-                </div>
-                <p class="subtitle">PYTHON DEVELOPER | CYBERSECURITY ENTHUSIAST | AI/ML ENGINEER | FULL-STACK DEVELOPER</p>
-            </div>
+
+            <a class="scroll-hint" href="#about" aria-label="Scroll to about section">
+                <span class="mono">scroll</span>
+                <span class="scroll-line"></span>
+            </a>
         </section>
 
-        <section id="about" class="section terminal-window">
-            <div class="terminal-header">
-                <div class="terminal-controls">
-                    <span class="control close"></span>
-                    <span class="control minimize"></span>
-                    <span class="control maximize"></span>
-                </div>
-                <span class="terminal-title">about.sh</span>
-            </div>
-            <div class="terminal-content">
-                <div class="command-line">
-                    <span class="prompt">root@jayant:~/about$</span>
-                    <span class="command typing">cat profile.md</span>
-                </div>
-                <div class="content-box">
-                    <p class="typing-text">
-A passionate developer with expertise in building secure and scalable applications.
+        <!-- ───────────────────────── ABOUT ───────────────────────── -->
+        <section id="about" class="section">
+            <div class="container">
+                <header class="section-head reveal">
+                    <span class="section-index mono">01</span>
+                    <h2>About</h2>
+                </header>
 
-• Full-stack development with modern technologies
-• Cybersecurity and penetration testing experience
-• AI/ML model development and deployment
-
-Combining creativity with technical prowess to craft unique digital experiences.</p>
-                </div>
-            </div>
-        </section>
-
-        <section id="projects" class="section terminal-window">
-            <div class="terminal-header">
-                <div class="terminal-controls">
-                    <span class="control close"></span>
-                    <span class="control minimize"></span>
-                    <span class="control maximize"></span>
-                </div>
-                <span class="terminal-title">projects.sh</span>
-            </div>
-            <div class="terminal-content">
-                <div class="command-line">
-                    <span class="prompt">root@jayant:~/projects$</span>
-                    <span class="command typing">ls -la ./projects/</span>
-                </div>
-                <div class="projects-grid">
-                    <div class="project-card">
-                        <div class="project-header">
-                            <span class="project-type">[SYS]</span>
-                            <span class="project-name">Project_Alpha</span>
-                        </div>
-                        <p>Movie Recommendation System
-                            An AI-powered movie recommendation system using RAG and LLMs.</p>
-                        <div class="project-footer">
-                            <span class="status">Status: [TESTING]</span>
-                            <span class="tech">Tech: [AI/ML, Python, RAG, LLM]</span>
-                        </div>
+                <div class="about-grid">
+                    <div class="about-copy reveal">
+                        <p class="lead">
+                            I work where backend engineering meets the money it moves. Day to day that means designing
+                            services and data flows in Python and Go, then owning them in production — on call, measured,
+                            and answerable when something drifts.
+                        </p>
+                        <p>
+                            Most of my work lives in financial infrastructure, where correctness is not negotiable: ledgers
+                            that must balance, deposits that must be replay-safe, and jobs that must be safe to retry. I care
+                            about clean service boundaries, honest instrumentation, and automating the operational work that
+                            quietly eats a team&rsquo;s week.
+                        </p>
+                        <p>
+                            I came in through security, and that instinct still shapes the work: signature-verified message
+                            entry points, allow-listed privileged writes, envelope encryption with KMS, and a secret-scanning
+                            platform for company repositories. Least privilege, careful input handling, and a healthy
+                            suspicion of anything that can&rsquo;t be observed.
+                        </p>
                     </div>
-                    <div class="project-card">
-                        <div class="project-header">
-                            <span class="project-type">[VIZ]</span>
-                            <span class="project-name">Project_Gamma</span>
-                        </div>
-                        <p>Resume Incubator</p>
-                        <div class="project-footer">
-                            <span class="status">Status: [ACTIVE]</span>
-                            <span class="tech">Tech: [Python, Streamlit, Large Language Models (LLMs)]</span>
-                            <span><a href="https://resumeincubator.streamlit.app/">View Project</a></span>
-                        </div>
+
+                    <!-- Bento: stack. EDIT: prune anything you'd rather not be asked about in an interview. -->
+                    <div class="bento">
+                        <article class="card bento-card reveal">
+                            <span class="card-glow" aria-hidden="true"></span>
+                            <h3 class="bento-title mono">languages &amp; backend</h3>
+                            <ul class="chips">
+                                <li>Python</li><li>Go</li><li>TypeScript</li><li>gRPC</li><li>FastAPI</li><li>Flask</li><li>Celery</li><li>SQL</li>
+                            </ul>
+                        </article>
+
+                        <article class="card bento-card reveal">
+                            <span class="card-glow" aria-hidden="true"></span>
+                            <h3 class="bento-title mono">data &amp; storage</h3>
+                            <ul class="chips">
+                                <li>PostgreSQL</li><li>Redis</li><li>DynamoDB</li><li>SQLAlchemy</li><li>GORM</li><li>Memcached</li>
+                            </ul>
+                        </article>
+
+                        <article class="card bento-card reveal">
+                            <span class="card-glow" aria-hidden="true"></span>
+                            <h3 class="bento-title mono">cloud &amp; infrastructure</h3>
+                            <ul class="chips">
+                                <li>AWS Lambda</li><li>SQS</li><li>Step Functions</li><li>KMS</li><li>Docker</li><li>Kubernetes</li><li>CI/CD</li>
+                            </ul>
+                        </article>
+
+                        <article class="card bento-card reveal">
+                            <span class="card-glow" aria-hidden="true"></span>
+                            <h3 class="bento-title mono">security &amp; operations</h3>
+                            <ul class="chips">
+                                <li>Envelope encryption</li><li>RSA signatures</li><li>PII redaction</li><li>Audit logging</li><li>Grafana</li><li>New Relic</li><li>On-call</li>
+                            </ul>
+                        </article>
                     </div>
                 </div>
-            </div>
-        </section>
 
-        <section id="achievements" class="section terminal-window">
-            <div class="terminal-header">
-                <div class="terminal-controls">
-                    <span class="control close"></span>
-                    <span class="control minimize"></span>
-                    <span class="control maximize"></span>
-                </div>
-                <span class="terminal-title">achievements.sh</span>
-            </div>
-            <div class="terminal-content">
-                <div class="command-line">
-                    <span class="prompt">root@jayant:~/achievements$</span>
-                    <span class="command typing">cat achievements.log</span>
-                </div>
-                <div class="content-box">
-                    <ul class="achievement-list">
-                        <li class="achievement-item">[SUCCESS] CISCO CERTIFIED NETWORK ASSOCIATE(CCNA)</li>
-                        <li class="achievement-item">[SUCCESS] 1st Place - HACKTIVATE GLOBAL HACKATHON </li>
-                        <li class="achievement-item">[SUCCESS] Best Design Award - UMO GLOBAL HACKATHON</li>
-                    </ul>
+                <div class="focus-row">
+                    <article class="card focus-card reveal">
+                        <span class="card-glow" aria-hidden="true"></span>
+                        <span class="focus-num mono">01</span>
+                        <h3>Services &amp; APIs</h3>
+                        <p>Python and Go services with clear contracts, idempotent writes, and migrations that survive contact with real traffic.</p>
+                    </article>
+                    <article class="card focus-card reveal">
+                        <span class="card-glow" aria-hidden="true"></span>
+                        <span class="focus-num mono">02</span>
+                        <h3>Platform &amp; reliability</h3>
+                        <p>Alerting that means something, runbooks that are actually runnable, and on-call rotations that get quieter over time.</p>
+                    </article>
+                    <article class="card focus-card reveal">
+                        <span class="card-glow" aria-hidden="true"></span>
+                        <span class="focus-num mono">03</span>
+                        <h3>Operational automation</h3>
+                        <p>Turning repeated manual procedures into reviewed, audited tooling — fewer humans in the loop for the boring, risky parts.</p>
+                    </article>
                 </div>
             </div>
         </section>
 
-        <section id="contact" class="section terminal-window">
-            <div class="terminal-header">
-                <div class="terminal-controls">
-                    <span class="control close"></span>
-                    <span class="control minimize"></span>
-                    <span class="control maximize"></span>
+        <!-- ───────────────────────── PROJECTS ───────────────────────── -->
+        <section id="projects" class="section">
+            <div class="container">
+                <header class="section-head reveal">
+                    <span class="section-index mono">02</span>
+                    <h2>Selected work</h2>
+                    <p class="section-note">
+                        Professional work is described at a high level only — no company names, data, or internal details.
+                    </p>
+                </header>
+
+                <div class="filters reveal" role="tablist" aria-label="Filter projects">
+                    <button class="filter is-active" data-filter="all" role="tab" aria-selected="true" type="button">All</button>
+                    <button class="filter" data-filter="work" role="tab" aria-selected="false" type="button">Professional</button>
+                    <button class="filter" data-filter="personal" role="tab" aria-selected="false" type="button">Personal</button>
                 </div>
-                <span class="terminal-title">contact.sh</span>
+
+                <div class="projects-grid" id="projectsGrid">
+
+                    <!-- ── Professional 1 (generalised — no employer/system names) ── -->
+                    <article class="card project reveal" data-category="work">
+                        <span class="card-glow" aria-hidden="true"></span>
+                        <div class="project-top">
+                            <span class="badge badge-work">Professional</span>
+                            <span class="project-meta mono">internal · generalised</span>
+                        </div>
+                        <h3 class="project-title">Event-Driven Liquidity Operations Pipeline</h3>
+                        <p class="project-desc">
+                            The asynchronous entry point that upstream systems and internal alerting use to drive liquidity
+                            operations — ledger writes, fund transfers, address whitelisting, compliance records — routed
+                            through a single action-to-handler map covering 33 action types.
+                        </p>
+                        <ul class="impact">
+                            <li>Every inbound message is authenticated with RSA/PKCS#8 signature verification against per-source public keys, so unsigned or tampered payloads never reach a handler.</li>
+                            <li>Privileged database writes are constrained to an allow-list of table/column paths with per-team scoping — a compliance-scoped token cannot invoke fund-moving actions.</li>
+                            <li>Failures are isolated per task and every batch carries an execution UUID into logs and an audited feed, so one bad task neither aborts the batch nor disappears silently.</li>
+                        </ul>
+                        <ul class="chips">
+                            <li>Python</li><li>AWS Lambda</li><li>SQS FIFO</li><li>Step Functions</li><li>PostgreSQL</li><li>Secrets Manager</li>
+                        </ul>
+                    </article>
+
+                    <!-- ── Professional 2 (generalised — no employer/system names) ── -->
+                    <article class="card project reveal" data-category="work">
+                        <span class="card-glow" aria-hidden="true"></span>
+                        <div class="project-top">
+                            <span class="badge badge-work">Professional</span>
+                            <span class="project-meta mono">internal · generalised</span>
+                        </div>
+                        <h3 class="project-title">Automated INR Deposit &amp; Settlement Flow</h3>
+                        <p class="project-desc">
+                            A gRPC service that turns an inbound bank payin into a settled balance: it validates the payload
+                            and beneficiary, resolves the remitter&rsquo;s bank account to exactly one account, posts a
+                            double-entry ledger transaction, and records the deposit.
+                        </p>
+                        <ul class="impact">
+                            <li>Replay-safe by design — UTR-keyed idempotency plus a same-amount-within-window screen that runs <em>before</em> the ledger call, so a suspected duplicate credits nothing and stays recoverable.</li>
+                            <li>Duplicate operator alerts collapse to one per transaction via a Redis SETNX lock with TTL, deliberately failing towards alerting so a cache outage costs noise rather than silence.</li>
+                            <li>Built the manual counterpart too: compliance approval, bank-account whitelisting behind 2FA, and virtual account allocation reused across accounts.</li>
+                        </ul>
+                        <ul class="chips">
+                            <li>Go</li><li>gRPC</li><li>Protocol Buffers</li><li>PostgreSQL</li><li>GORM</li><li>Redis</li>
+                        </ul>
+                    </article>
+
+                    <!-- ── Personal 1 ── -->
+                    <article class="card project reveal" data-category="personal">
+                        <span class="card-glow" aria-hidden="true"></span>
+                        <div class="project-top">
+                            <span class="badge badge-personal">Personal</span>
+                            <span class="project-meta mono">KSP Datathon 2026</span>
+                        </div>
+                        <h3 class="project-title">Crime Craft</h3>
+                        <p class="project-desc">
+                            A multilingual, role-aware conversational platform built over police case records for the
+                            Karnataka State Police datathon — chat in English, Hindi and Kannada, criminal-network graphs,
+                            hotspot maps and trend analytics on top of the same corpus.
+                        </p>
+                        <ul class="impact">
+                            <li>A PII redaction pipeline runs before any case record is indexed, so citizens get redacted answers while officers see full dossiers — the same system, two very different views.</li>
+                            <li>RAG chat, Cytoscape criminal-network graphs and MapLibre hotspot maps over a FastAPI backend with JWT auth, RBAC and audit logging on every request.</li>
+                            <li>~108 tests that all run offline, so the build can be verified without a single API key.</li>
+                        </ul>
+                        <ul class="chips">
+                            <li>React</li><li>TypeScript</li><li>FastAPI</li><li>RAG</li><li>JWT / RBAC</li><li>Cytoscape.js</li><li>MapLibre</li>
+                        </ul>
+                        <div class="project-links">
+                            <a class="link-arrow" href="https://github.com/jayant-01/crime-craft" target="_blank" rel="noopener">Source <span aria-hidden="true">&rarr;</span></a>
+                        </div>
+                    </article>
+
+                    <!-- ── Personal 2 ── -->
+                    <!-- No source link: github.com/jayant-01/job-automation is currently PRIVATE.
+                         Make it public and uncomment the project-links block below to link it. -->
+                    <article class="card project reveal" data-category="personal">
+                        <span class="card-glow" aria-hidden="true"></span>
+                        <div class="project-top">
+                            <span class="badge badge-personal">Personal</span>
+                            <span class="project-meta mono">651 tests</span>
+                        </div>
+                        <h3 class="project-title">Job Application Automation Platform</h3>
+                        <p class="project-desc">
+                            Finds jobs across 19 sources, scores them against a profile, fills in the application forms and
+                            runs the outreach that follows. It never applies to anything on its own — every submission is
+                            one a human watched happen and approved.
+                        </p>
+                        <ul class="impact">
+                            <li>A plugin architecture keeps 19 job sources and ~25 ATS submission handlers independent, joined at runtime by an ATS-detection layer.</li>
+                            <li>A human-in-the-loop queue surfaces captchas and unanswerable fields as decisions rather than failures, and every batch is a dry run until real submission is explicitly switched on.</li>
+                            <li>651 tests, including a SQL dialect-portability linter written after a query that passed locally failed on Postgres in production.</li>
+                        </ul>
+                        <ul class="chips">
+                            <li>Python</li><li>Playwright</li><li>PostgreSQL</li><li>SQLAlchemy</li><li>Streamlit</li>
+                        </ul>
+                        <!--
+                        <div class="project-links">
+                            <a class="link-arrow" href="https://github.com/jayant-01/job-automation" target="_blank" rel="noopener">Source <span aria-hidden="true">&rarr;</span></a>
+                        </div>
+                        -->
+                    </article>
+
+                </div>
             </div>
-            <div class="terminal-content">
-                <div class="command-line">
-                    <span class="prompt">root@jayant:~/contact$</span>
-                    <span class="command typing">./display_contact_info.sh</span>
-                </div>
-                <div class="contact-info">
-                    <p class="typing-text">ESTABLISHING SECURE CONNECTION...</p>
-                    <a href="mailto:your.email@example.com" class="contact-link">[EMAIL] 01agarwal.jayant@gmail.com</a>
-                    <div class="social-links">
-                        <a href="https://github.com/jayant-01" class="social-link">[GIT] GitHub</a>
-                        <a href="https://www.linkedin.com/in/jayant-agarwal-84536a22a/" class="social-link">[LI] LinkedIn</a>
-                        <a href="https://x.com/Jayant01agarwal" class="social-link">[TW] Twitter</a>
+        </section>
+
+        <!-- ───────────────────────── CREDENTIALS ───────────────────────── -->
+        <section id="achievements" class="section">
+            <div class="container">
+                <header class="section-head reveal">
+                    <span class="section-index mono">03</span>
+                    <h2>Credentials</h2>
+                </header>
+
+                <ul class="cred-list">
+                    <li class="cred reveal">
+                        <span class="cred-type mono">certification</span>
+                        <span class="cred-name">Cisco Certified Network Associate (CCNA)</span>
+                    </li>
+                    <li class="cred reveal">
+                        <span class="cred-type mono">1st place</span>
+                        <span class="cred-name">Hacktivate Global Hackathon</span>
+                    </li>
+                    <li class="cred reveal">
+                        <span class="cred-type mono">best design</span>
+                        <span class="cred-name">UMO Global Hackathon</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ───────────────────────── CONTACT ───────────────────────── -->
+        <section id="contact" class="section section-contact">
+            <div class="container">
+                <header class="section-head reveal">
+                    <span class="section-index mono">04</span>
+                    <h2>Contact</h2>
+                </header>
+
+                <div class="contact-card card reveal">
+                    <span class="card-glow" aria-hidden="true"></span>
+                    <p class="contact-kicker">Open to interesting backend and platform problems.</p>
+                    <div class="contact-mail">
+                        <a href="mailto:01agarwal.jayant@gmail.com">01agarwal.jayant@gmail.com</a>
+                        <button class="copy-btn" id="copyEmail" type="button" data-email="01agarwal.jayant@gmail.com" aria-label="Copy email address">
+                            <span class="copy-label mono">copy</span>
+                        </button>
+                    </div>
+                    <div class="contact-links">
+                        <a href="https://github.com/jayant-01" target="_blank" rel="noopener">GitHub</a>
+                        <a href="https://www.linkedin.com/in/jayant-agarwal-84536a22a/" target="_blank" rel="noopener">LinkedIn</a>
+                        <a href="https://x.com/Jayant01agarwal" target="_blank" rel="noopener">X</a>
+                        <a href="https://drive.google.com/file/d/1WY31bAOMwv_Ewy7sKd5KhYV-sob1EHq_/view?usp=sharing" target="_blank" rel="noopener">Résumé</a>
                     </div>
                 </div>
             </div>
         </section>
     </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <span class="mono">© <span id="year">2026</span> Jayant Agarwal</span>
+        </div>
+    </footer>
 
     <script src="script.js"></script>
 </body>
